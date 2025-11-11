@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<!--
+Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
+Click nbfs://nbhost/SystemFileSystem/Templates/JSP_Servlet/Html.html to edit this template
+-->
+
+</html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Typing Test</title>
+<style>
+/* === THEME YOU PROVIDED === */
+:root {
+    --terminal-bg: #000000;
+    --terminal-fg: #FFFFFF;
+    --terminal-shadow: #666666;
+    --ui-bg: #C0C0C0;
+    --ui-text: #000000;
+}
+body {
+    font-family: 'Courier New', Courier, monospace;
+    margin: 0;
+    padding: 40px 10px;
+    background-color: #1a1a1a;
+    color: var(--terminal-fg);
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    min-height: 100vh;
+}
+.container {
+    background: var(--terminal-bg);
+    padding: 30px;
+    border-radius: 0;
+    width: 100%;
+    max-width: 700px;
+    box-shadow: 8px 8px 0 var(--terminal-shadow),
+                -4px -4px 0 var(--terminal-shadow);
+    border: 3px solid var(--terminal-fg);
+}
+h2 {
+    text-align: center;
+    margin-bottom: 10px;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    border-bottom: 1px dashed var(--terminal-fg);
+    padding-bottom: 5px;
+    font-size: 1.5rem;
+}
+/* Menu Bar */
+.menu-bar {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 15px;
+    gap: 10px;
+}
+.menu-bar button {
+    padding: 8px 15px;
+    background: var(--ui-bg);
+    color: var(--ui-text);
+    border: 1px solid var(--ui-text);
+    border-style: outset;
+    cursor: pointer;
+    font-weight: bold;
+    box-shadow: 2px 2px 0 var(--ui-text);
+}
+.menu-bar button:active {
+    border-style: inset;
+    transform: translate(2px,2px);
+}
+#timer {
+    text-align: right;
+    font-weight: bold;
+    margin-bottom: 15px;
+}
+.text {
+    background: #111111;
+    padding: 15px;
+    border: 1px solid var(--terminal-fg);
+    height: 100px;
+    overflow-y: auto;
+    white-space: pre-wrap;
+    line-height: 1.5;
+}
+textarea {
+    width: 100%;
+    height: 100px;
+    font-size: 16px;
+    font-family: 'Courier New', Courier, monospace;
+    background: var(--terminal-bg);
+    color: var(--terminal-fg);
+    border: 2px solid var(--terminal-fg);
+    padding: 10px;
+    resize: none;
+}
+button.submit-btn {
+    margin-top: 10px;
+    padding: 10px 20px;
+}
+</style>
+</head>
+<body>
+<div class="container">
+    <h2>⌨️ Retro Typing Test</h2>
+
+    <div class="menu-bar">
+        <button onclick="setTime(15)">15s</button>
+        <button onclick="setTime(30)">30s</button>
+        <button onclick="setTime(60)">60s</button>
+    </div>
+
+    <p id="timer">Time: <span id="time">30</span> seconds</p>
+
+    <div class="text" id="sampleText">Click a time to start!</div>
+
+    <form action="logic.jsp" method="post" onsubmit="return prepareData()">
+        <textarea id="typedText" name="typedText" placeholder="Start typing here..." disabled required></textarea>
+        <input type="hidden" name="sampleText" id="hiddenSampleText">
+        <input type="hidden" name="timeTaken" id="hiddenTime">
+        <button type="submit" class="submit-btn">Submit</button>
+    </form>
+</div>
+
+<script>
+const texts = [
+    "The quick brown fox jumps over the lazy dog.",
+    "Java is to JavaScript what car is to carpet.",
+    "Coding is like humor. When you have to explain it, it’s bad.",
+    "Bunty forgot his semicolon and everything exploded.",
+    "Debugging: Removing the needles from the haystack."
+];
+let time = 30;
+let timeTaken = 0;
+let timerInterval = null;
+
+function setTime(t) {
+    time = t;
+    document.getElementById("time").textContent = t;
+    const randomText = texts[Math.floor(Math.random() * texts.length)];
+    document.getElementById("sampleText").innerText = randomText;
+    document.getElementById("typedText").disabled = false;
+    document.getElementById("typedText").focus();
+    clearInterval(timerInterval);
+    startTimer();
+}
+
+function startTimer() {
+    timeTaken = 0;
+    timerInterval = setInterval(() => {
+        time--;
+        timeTaken++;
+        document.getElementById("time").textContent = time;
+        if (time <= 0) {
+            clearInterval(timerInterval);
+            document.querySelector("form").submit();
+        }
+    }, 1000);
+}
+
+function prepareData() {
+    document.getElementById("hiddenSampleText").value = document.getElementById("sampleText").innerText;
+    document.getElementById("hiddenTime").value = timeTaken;
+    return true;
+}
+</script>
+</body>
+</html>

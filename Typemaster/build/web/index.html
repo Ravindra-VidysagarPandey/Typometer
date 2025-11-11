@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Typing Test</title>
+<style>
+:root {
+    --background: #282c34;
+    --foreground: #abb2bf;
+    --accent: #61afef;
+    --key-light: #e5c07b;
+    --container-bg: #21252b;
+}
+
+body {
+    font-family: 'Fira Code', 'Roboto Mono', 'Consolas', monospace;
+    background-color: var(--background);
+    color: var(--foreground);
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    min-height: 100vh;
+    margin: 0;
+    padding: 40px 10px;
+}
+
+.container {
+    background: var(--container-bg);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+    padding: 3.5rem 4rem;
+    max-width: 700px;
+    width: 100%;
+    border-radius: 8px;
+}
+
+.navbar {
+    display: flex;
+    justify-content: center;
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+.navbar button {
+    background: var(--container-bg);
+    color: var(--foreground);
+    border: none;
+    border-radius: 4px;
+    font-weight: 500;
+    padding: 10px 18px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.navbar button:hover {
+    color: var(--accent);
+    background: #3e4451;
+}
+
+.navbar button:active {
+    transform: scale(0.98);
+    background: #353b47;
+}
+
+h2 {
+    text-align: center;
+    color: var(--accent);
+    font-weight: 600;
+    margin-bottom: 30px;
+}
+
+.text {
+    background: var(--background);
+    padding: 20px;
+    border: 1px solid var(--container-bg);
+    border-radius: 6px;
+    height: 120px;
+    overflow-y: auto;
+    white-space: pre-wrap;
+    margin-bottom: 15px;
+    font-size: 20px;
+    line-height: 1.8;
+}
+
+textarea {
+    width: 100%;
+    height: 100px;
+    background: var(--background);
+    color: var(--key-light);
+    border: 2px solid var(--container-bg);
+    font-family: 'Fira Code', 'Roboto Mono', 'Consolas', monospace;
+    font-size: 18px;
+    padding: 15px;
+    resize: none;
+    border-radius: 6px;
+    transition: border-color 0.2s ease;
+}
+
+textarea:focus {
+    outline: none;
+    border-color: var(--accent);
+}
+
+#timer {
+    text-align: right;
+    font-weight: 600;
+    font-size: 1.25rem;
+    margin-bottom: 15px;
+    color: var(--key-light);
+}
+</style>
+</head>
+<body>
+<div class="container">
+    <h2>⌨️ Retro Typing Test</h2>
+
+    <div class="navbar">
+        <button onclick="startTest(15)">15 Seconds</button>
+        <button onclick="startTest(30)">30 Seconds</button>
+        <button onclick="startTest(60)">60 Seconds</button>
+    </div>
+
+    <div id="timer">⏱ Time: <span id="time">--</span></div>
+    <div class="text" id="sampleText">Select a time to begin your test.</div>
+
+    <form id="typingForm" action="logic.jsp" method="post">
+        <textarea id="typedText" name="typedText" placeholder="Start typing here..." disabled></textarea>
+        <input type="hidden" id="hiddenSample" name="sampleText">
+        <input type="hidden" id="hiddenTime" name="timeTaken">
+    </form>
+</div>
+
+<script>
+const texts = [
+  "Technology is evolving faster than ever before, shaping the way we live, learn, and communicate. From the moment we wake up and check our smartphones to the instant we fall asleep scrolling through endless content, we are connected to a vast digital world. Artificial intelligence now writes, paints, and even drives cars. Yet, the question remains — are we using technology to make life better, or are we becoming slaves to convenience?",
+  "Have you ever thought about how many invisible systems work together to make the internet possible? Every time you click a link, a complex web of cables, satellites, and servers spring into action. It’s fascinating that we can send a message across the globe in less than a second, while a physical letter takes days.",
+  "Coffee and code — the unofficial fuel of programmers everywhere. Whether you’re debugging an error at 2 a.m. or celebrating a perfect compile, caffeine seems to be a loyal companion. Programming isn’t just about writing code; it’s about solving puzzles, building logic, and turning imagination into something that works.",
+  "The universe is a masterpiece of organized chaos. From the tiniest atom to the largest galaxy, everything moves according to invisible rules that we are only beginning to understand. Science is our way of decoding these cosmic secrets, one experiment at a time.",
+  "Laughter is humanity’s universal language. It breaks tension, heals hearts, and connects strangers in ways words cannot. Even in the darkest times, humor has the power to lift spirits and spark hope."
+];
+
+let timer = null, remaining = 0, totalTime = 0;
+
+function startTest(t) {
+    clearInterval(timer);
+    remaining = totalTime = t;
+    document.getElementById('time').textContent = t;
+
+    // Choose a random passage
+    const randomText = texts[Math.floor(Math.random() * texts.length)];
+    document.getElementById('sampleText').innerText = randomText;
+
+    // Prepare typing area
+    const textarea = document.getElementById('typedText');
+    textarea.disabled = false;
+    textarea.value = '';
+    textarea.focus();
+
+    // Reset hidden fields
+    document.getElementById('hiddenSample').value = randomText;
+    document.getElementById('hiddenTime').value = 0;
+
+    timer = setInterval(() => {
+        remaining--;
+        document.getElementById('time').textContent = remaining;
+        if (remaining <= 0) {
+            clearInterval(timer);
+            finishTest();
+        }
+    }, 1000);
+}
+
+function finishTest() {
+    const form = document.getElementById('typingForm');
+    document.getElementById('hiddenTime').value = totalTime;
+    form.submit(); // Auto-submit when time finishes
+}
+</script>
+</body>
+</html>
